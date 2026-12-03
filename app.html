@@ -167,6 +167,7 @@ function renderFounderDashboard(data){
   amount.textContent=assetTotals.length?assetTotals.map(x=>x.asset_mint+": "+x.recorded_net_amount).join(" · "):"No confirmed ledger entries";
   row.append(left,amount);divisions.append(row);
  });
+ if(!(s.divisions||[]).length){const empty=document.createElement("div");empty.className="small";empty.textContent="No active allocation categories are configured. Treasury, staking and rewards remain deferred until post-launch funding is verified.";divisions.append(empty)}
  setFounderText("founderTokenStatus",(token.name||"THE ORDER")+" · "+(token.symbol||"symbol not configured")+" · "+(token.launch_status||"unknown")+" · Mint: "+(token.mint_address||"not configured")+" · Planned supply: "+(token.planned_supply||"not configured")+" (not verified on-chain)");
  setFounderText("founderProjectSettings","Withdrawals: "+(settings.withdrawals_enabled?"enabled":"disabled")+" · Rewards: "+(settings.rewards_enabled?"enabled":"disabled")+" · Staking: "+(settings.staking_enabled?"enabled":"disabled"));
  const gate=document.getElementById("founderLaunchGate");gate.replaceChildren();
