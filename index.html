@@ -295,6 +295,7 @@
   <header>
     <a class="brand" href="#"><img class="brand-mark" src="./234751F6-C55A-4652-8B8E-DC4103787E31.png" alt="THE ORDER symbol"><span>THE ORDER</span></a>
     <nav>
+      <a href="#launch">LAUNCH</a>
       <a href="#vision">VISION</a>
       <a href="#vault">THE VAULT</a>
       <a href="#treasury">TREASURY</a>
@@ -447,7 +448,7 @@
     const launch=String(token.launch_status||"prelaunch").toLowerCase();
     const mintAddress=String(token.mint_address||"").trim();
     const planned=token.planned_supply||"1,000,000,000";
-    tokenStatus.textContent=launch==="prelaunch"?"Pre-launch — token not live":launch.replaceAll("_"," ");
+    tokenStatus.textContent=launch==="prelaunch"?"Pre-launch — token not live":launch.replace(/_/g," ");
     mint.textContent=mintAddress||"Not configured — no token purchase link";
     supply.textContent="Planned supply: "+planned+" tokens. This is a planning figure, not proof of minted or circulating supply.";
     if(launch==="prelaunch"||!mintAddress){
