@@ -158,6 +158,7 @@ function base58Encode(bytes){
  let digits=[0];
  for(const byte of bytes){let carry=byte;for(let i=0;i<digits.length;i++){carry+=digits[i]<<8;digits[i]=carry%58;carry=Math.floor(carry/58)}while(carry){digits.push(carry%58);carry=Math.floor(carry/58)}}
  let zeros=0;while(zeros<bytes.length&&bytes[zeros]===0)zeros++;
+ while(digits.length&&digits[digits.length-1]===0)digits.pop();
  let out="1".repeat(zeros);for(let i=digits.length-1;i>=0;i--)out+=alphabet[digits[i]];
  return out;
 }
@@ -171,6 +172,20 @@ async function lockFounderPanel(){
  sessionStorage.removeItem("the_order_founder_session");
  document.getElementById("founderPanel").classList.add("hide");
  document.getElementById("founderAuthStatus").textContent="Founder panel locked. Re-verify with Phantom to start a new session.";
+}
+async function restoreFounderSession(wallet){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem("the_order_founder_session")||"null");
+  if(!saved||saved.wallet!==wallet||!saved.token)return;
+  const result=await founderApi({action:"session",access_token:saved.token});
+  if(result.authenticated&&result.wallet===wallet){
+   document.getElementById("founderPanel").classList.remove("hide");
+   document.getElementById("founderSessionExpiry").textContent="Session expires "+new Date(result.expires_at).toLocaleTimeString();
+   document.getElementById("founderAuthStatus").textContent="Existing founder session validated by the backend.";
+   document.getElementById("walletState").textContent="FOUNDER VERIFIED";
+   document.getElementById("walletState").className="pill";
+  }else await lockFounderPanel();
+ }catch{await lockFounderPanel()}
 }
 async function verifyFounder(){
  const btn=document.getElementById("verifyFounder"),status=document.getElementById("founderAuthStatus");
@@ -193,7 +208,7 @@ async function verifyFounder(){
  }catch(e){status.textContent=e.message||"Verification cancelled or failed."}
  finally{btn.disabled=false}
 }
-async function connect(){const btn=document.getElementById("connect"),err=document.getElementById("walletError");err.textContent="";const provider=window.phantom?.solana||window.solana;if(!provider?.isPhantom){err.textContent="Phantom was not detected. Open this page in the Phantom in-app browser or install the Phantom wallet.";return}btn.disabled=true;try{const response=await provider.connect();const key=response.publicKey.toString();const isFounder=key===FOUNDER_AUTHORITY_WALLET_ADDRESS;document.getElementById("wallet").textContent=key;document.getElementById("walletState").textContent=isFounder?"FOUNDER WALLET — UNVERIFIED":"MEMBER WALLET";document.getElementById("walletState").className=isFounder?"pill locked":"pill locked";document.getElementById("founderAccess").textContent=isFounder?"Designated founder address detected. Complete a Phantom message-signature check to unlock the private founder panel. This does not sign a blockchain transaction.":"This wallet is connected as a member wallet. Founder-only controls are reserved for the registered Founder Authority address.";document.getElementById("founderLoginArea").classList.toggle("hide",!isFounder);if(!isFounder)await lockFounderPanel();btn.textContent=shortKey(key);document.getElementById("refresh").disabled=false;await refreshWallet()}catch(e){err.textContent=e.message||"Wallet connection was cancelled."}finally{btn.disabled=false}}
+async function connect(){const btn=document.getElementById("connect"),err=document.getElementById("walletError");err.textContent="";const provider=window.phantom?.solana||window.solana;if(!provider?.isPhantom){err.textContent="Phantom was not detected. Open this page in the Phantom in-app browser or install the Phantom wallet.";return}btn.disabled=true;try{const response=await provider.connect();const key=response.publicKey.toString();const isFounder=key===FOUNDER_AUTHORITY_WALLET_ADDRESS;document.getElementById("wallet").textContent=key;document.getElementById("walletState").textContent=isFounder?"FOUNDER WALLET — UNVERIFIED":"MEMBER WALLET";document.getElementById("walletState").className=isFounder?"pill locked":"pill locked";document.getElementById("founderAccess").textContent=isFounder?"Designated founder address detected. Complete a Phantom message-signature check to unlock the private founder panel. This does not sign a blockchain transaction.":"This wallet is connected as a member wallet. Founder-only controls are reserved for the registered Founder Authority address.";document.getElementById("founderLoginArea").classList.toggle("hide",!isFounder);if(!isFounder)await lockFounderPanel();else await restoreFounderSession(key);btn.textContent=shortKey(key);document.getElementById("refresh").disabled=false;await refreshWallet()}catch(e){err.textContent=e.message||"Wallet connection was cancelled."}finally{btn.disabled=false}}
 document.getElementById("verifyFounder").addEventListener("click",verifyFounder);
 document.getElementById("founderLogout").addEventListener("click",lockFounderPanel);
 
