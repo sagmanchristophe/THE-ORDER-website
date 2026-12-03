@@ -32,6 +32,20 @@
       <div class="row"><h3 class="section-title">TREASURY LEDGER DIVISIONS</h3><span class="pill">ACCOUNTING VIEW · NOT WALLET BALANCES</span></div>
       <div id="founderDivisions" class="list"><div class="small">Loading division records…</div></div>
     </div>
+    <div class="span12 card" style="border-color:#20e68a;margin-top:8px">
+      <div class="row"><h3 class="section-title">CREATOR REVENUE ENGINE</h3><span class="pill locked">MANUAL · NO AUTO-BUYBACKS</span></div>
+      <p class="small">Only finalized mainnet receipts are accepted. A wallet balance increase is not proof of Pump.fun origin: each receipt stays pending until you personally verify it in Pump.fun and attest its source here.</p>
+      <div class="grid">
+        <div class="span4"><div class="label">Verified net creator revenue</div><div id="engineRevenue" class="value">— SOL</div></div>
+        <div class="span4"><div class="label">Commission accrued</div><div id="engineCommission" class="value">— SOL</div></div>
+        <div class="span4"><div class="label">Creator wallet balance</div><div id="engineBalance" class="value">— SOL</div></div>
+        <div class="span12"><div class="row"><div><div class="label">Operating reserve (SOL)</div><div class="small">Must remain in the creator wallet. Default: 0.05 SOL; adjust deliberately.</div></div><div class="row"><input id="engineReserveInput" type="number" min="0" step="0.001" value="0.05" style="width:120px;background:#07110b;color:#e8f5ed;border:1px solid #236543;padding:10px"><button id="engineSaveReserve" class="btn" type="button">SAVE RESERVE</button></div></div></div>
+        <div class="span12"><h3 class="section-title">RECORD A CREATOR FEE RECEIPT</h3><label class="small" for="engineReceiptSignature">Finalized Solana transaction signature</label><div class="row" style="align-items:stretch"><input id="engineReceiptSignature" type="text" placeholder="Paste transaction signature" style="flex:1;min-width:0;background:#07110b;color:#e8f5ed;border:1px solid #236543;padding:10px"><button id="engineRecordReceipt" class="btn" type="button">VERIFY & RECORD</button></div><div class="small" style="margin-top:6px">The server checks finalized transaction status and the creator wallet's net SOL increase. It cannot independently identify the Pump.fun fee programme from that increase alone.</div></div>
+        <div class="span12"><h3 class="section-title">PURCHASE PREVIEW</h3><div class="row" style="align-items:stretch"><input id="enginePurchaseAmount" type="number" min="0.000000001" step="0.001" placeholder="SOL amount" style="width:145px;background:#07110b;color:#e8f5ed;border:1px solid #236543;padding:10px"><input id="enginePurchaseNotes" type="text" placeholder="Purpose / notes (optional)" style="flex:1;min-width:0;background:#07110b;color:#e8f5ed;border:1px solid #236543;padding:10px"><button id="engineCreatePreview" class="btn" type="button">CREATE PREVIEW</button></div><div class="notice">Approval records your intent only. It does not sign, send, or execute a swap. Live purchases remain disabled and must be implemented and separately reviewed after the token mint exists.</div></div>
+        <div class="span12"><h3 class="section-title">RECEIPT & PURCHASE HISTORY</h3><div id="engineHistory" class="list"><div class="small">Loading engine history…</div></div></div>
+        <div class="span12"><div id="engineMessage" class="small" role="status" aria-live="polite"></div></div>
+      </div>
+    </div>
     <div class="span6"><h3 class="section-title">TOKEN CONFIGURATION</h3><div id="founderTokenStatus" class="small">Loading…</div></div>
     <div class="span6"><h3 class="section-title">PROJECT CONTROLS</h3><div id="founderProjectSettings" class="small">Loading…</div></div>
     <div class="span12"><h3 class="section-title">COORDINATED LAUNCH GATE</h3><div class="small">Private release checklist. This panel does not create tokens, publish offers, or execute transactions.</div><div id="founderLaunchGate" class="list" style="margin-top:10px"><div class="small">Loading launch checks…</div></div></div>
@@ -139,8 +153,8 @@ async function lockFounderPanel(){
  document.getElementById("founderPanel").classList.add("hide");
  document.getElementById("founderAuthStatus").textContent="Founder panel locked. Re-verify with Phantom to start a new session.";
 }
-async function founderDashboardApi(accessToken){
- const res=await fetch(FOUNDER_DASHBOARD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"snapshot",access_token:accessToken})});
+async function founderDashboardApi(accessToken,payload={}){
+ const res=await fetch(FOUNDER_DASHBOARD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"snapshot",...payload,access_token:accessToken})});
  const data=await res.json().catch(()=>({error:"Invalid dashboard response"}));
  if(!res.ok)throw new Error(data.error||"Founder dashboard request failed (HTTP "+res.status+")");
  return data;
@@ -148,6 +162,7 @@ async function founderDashboardApi(accessToken){
 function setFounderText(id,value){const el=document.getElementById(id);if(el)el.textContent=value}
 function renderFounderDashboard(data){
  const s=data.snapshot||{},r=s.revenue||{},token=s.token||{},settings=s.settings||{};
+ renderCreatorEngine(data);
  setFounderText("founderCreatorBalance",data.creator_balance?.sol===null?"Unavailable":(data.creator_balance?.sol??"—")+" SOL");
  setFounderText("founderRevenueNet",String(r.verified_event_count??0));
  const rate=Number(settings.creator_commission_rate??0.25)*100;
@@ -191,6 +206,47 @@ function renderFounderDashboard(data){
  if(!(s.recent_audit||[]).length){const empty=document.createElement("div");empty.className="small";empty.textContent="No administrative audit events recorded yet.";audit.append(empty)}
  const err=document.getElementById("founderDataError");err.textContent=data.creator_balance?.sol===null?"Creator wallet balance could not be fetched from public Solana RPC. Other backend records loaded.":"";
 }
+
+async function creatorEngineAction(payload){
+ const saved=JSON.parse(sessionStorage.getItem("the_order_founder_session")||"null");
+ if(!saved?.token)throw new Error("Founder session expired. Re-verify your wallet.");
+ const result=await founderDashboardApi(saved.token,payload);
+ if(!result.success)throw new Error(result.error||"Creator engine action failed.");
+ return result;
+}
+function engineMessage(message,isError=false){const el=document.getElementById("engineMessage");el.textContent=message;el.style.color=isError?"#ff9b9b":"#20e68a"}
+function renderCreatorEngine(data){
+ const e=data.creator_engine||{},bal=data.creator_balance?.sol;
+ setFounderText("engineRevenue",Number(e.verified_revenue_sol||0).toFixed(6)+" SOL");
+ setFounderText("engineCommission",Number(e.commission_sol||0).toFixed(6)+" SOL");
+ setFounderText("engineBalance",bal==null?"Unavailable":Number(bal).toFixed(6)+" SOL");
+ const reserve=document.getElementById("engineReserveInput");if(reserve&&document.activeElement!==reserve)reserve.value=Number(e.reserve_sol??0.05);
+ const root=document.getElementById("engineHistory");if(!root)return;root.replaceChildren();
+ const receipts=e.receipts||[],intents=e.purchase_intents||[];
+ receipts.forEach(x=>{
+  const row=document.createElement("div");row.className="task";
+  const left=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("div");
+  title.textContent="Receipt · "+Number(x.amount_sol).toFixed(6)+" SOL · "+String(x.status).toUpperCase();
+  detail.className="small";detail.textContent=(x.signature||"No signature")+" · "+(x.recorded_at?new Date(x.recorded_at).toLocaleString():"");
+  left.append(title,detail);row.append(left);
+  if(x.status==="pending"){const b=document.createElement("button");b.className="btn";b.textContent="CONFIRM PUMP.FUN SOURCE";b.addEventListener("click",async()=>{if(!confirm("Confirm that you independently checked this transaction in Pump.fun and that it is a creator-fee receipt?"))return;b.disabled=true;try{await creatorEngineAction({action:"attest_receipt",event_id:x.id,confirm_pump_fee:true});engineMessage("Receipt source attested and included in verified revenue.");await loadFounderDashboard(JSON.parse(sessionStorage.getItem("the_order_founder_session")||"{}").token)}catch(err){engineMessage(err.message,true);b.disabled=false}});row.append(b)}
+  root.append(row);
+ });
+ intents.forEach(x=>{
+  const row=document.createElement("div");row.className="task";
+  const left=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("div");
+  title.textContent="ORDER purchase proposal · "+Number(x.amount_sol).toFixed(6)+" SOL · "+String(x.status).toUpperCase();
+  detail.className="small";detail.textContent="Reserve "+Number(x.reserve_sol).toFixed(4)+" SOL · available at preview "+Number(x.available_sol).toFixed(6)+" SOL";
+  left.append(title,detail);row.append(left);
+  if(x.status==="draft"){const b=document.createElement("button");b.className="btn";b.textContent="APPROVE PLAN ONLY";b.addEventListener("click",async()=>{if(!confirm("Approve this proposal for planning only? No transaction will be sent."))return;b.disabled=true;try{await creatorEngineAction({action:"approve_preview",intent_id:x.id});engineMessage("Proposal approved for planning only. No transaction was sent.");await loadFounderDashboard(JSON.parse(sessionStorage.getItem("the_order_founder_session")||"{}").token)}catch(err){engineMessage(err.message,true);b.disabled=false}});row.append(b)}
+  root.append(row);
+ });
+ if(!receipts.length&&!intents.length){const empty=document.createElement("div");empty.className="small";empty.textContent="No fee receipts or purchase proposals recorded yet.";root.append(empty)}
+}
+document.getElementById("engineSaveReserve").addEventListener("click",async()=>{const v=Number(document.getElementById("engineReserveInput").value);const b=document.getElementById("engineSaveReserve");b.disabled=true;try{await creatorEngineAction({action:"set_reserve",reserve_sol:v});engineMessage("Operating reserve saved.");await loadFounderDashboard(JSON.parse(sessionStorage.getItem("the_order_founder_session")||"{}").token)}catch(e){engineMessage(e.message,true)}finally{b.disabled=false}});
+document.getElementById("engineRecordReceipt").addEventListener("click",async()=>{const sig=document.getElementById("engineReceiptSignature").value.trim(),b=document.getElementById("engineRecordReceipt");if(!sig){engineMessage("Paste the transaction signature first.",true);return}b.disabled=true;try{const out=await creatorEngineAction({action:"record_receipt",signature:sig});engineMessage("Finalized net SOL inflow verified: "+Number(out.chain_verification.amount_sol).toFixed(6)+" SOL. It is pending Pump.fun source attestation.");document.getElementById("engineReceiptSignature").value="";await loadFounderDashboard(JSON.parse(sessionStorage.getItem("the_order_founder_session")||"{}").token)}catch(e){engineMessage(e.message,true)}finally{b.disabled=false}});
+document.getElementById("engineCreatePreview").addEventListener("click",async()=>{const amount=Number(document.getElementById("enginePurchaseAmount").value),notes=document.getElementById("enginePurchaseNotes").value,b=document.getElementById("engineCreatePreview");if(!Number.isFinite(amount)||amount<=0){engineMessage("Enter a positive SOL amount.",true);return}b.disabled=true;try{const out=await creatorEngineAction({action:"create_preview",amount_sol:amount,notes});engineMessage("Preview created for "+Number(out.result.amount_sol).toFixed(6)+" SOL. Available before preview: "+Number(out.result.available_sol).toFixed(6)+" SOL. No transaction was sent.");document.getElementById("enginePurchaseAmount").value="";await loadFounderDashboard(JSON.parse(sessionStorage.getItem("the_order_founder_session")||"{}").token)}catch(e){engineMessage(e.message,true)}finally{b.disabled=false}});
+
 async function loadFounderDashboard(accessToken){
  const err=document.getElementById("founderDataError");err.textContent="Loading secure founder data…";
  try{const data=await founderDashboardApi(accessToken);renderFounderDashboard(data);return true}
