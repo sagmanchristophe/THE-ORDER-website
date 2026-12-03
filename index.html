@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050807">
+  <meta name="description" content="THE ORDER — Hold. Build. Belong. A community united by a shared vision.">
+  <title>THE ORDER — Hold. Build. Belong.</title>
+
+  <style>
+    :root {
+      --bg: #050807;
+      --panel: #0b1410;
+      --green: #20e68a;
+      --green-dark: #0b7045;
+      --text: #e8f5ed;
+      --muted: #91a69a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 7%;
+      border-bottom: 1px solid #163425;
+      background: rgba(5, 8, 7, 0.96);
+    }
+
+    .brand {
+      color: var(--green);
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+
+    nav {
+      display: flex;
+      gap: 25px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    nav a:hover {
+      color: var(--green);
+    }
+
+    .hero {
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 90px 20px;
+      background:
+        radial-gradient(ellipse at center, #103a25 0%, #07120c 38%, #050807 75%);
+    }
+
+    .sigil {
+      width: 115px;
+      height: 115px;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      font-size: 62px;
+      font-weight: 200;
+      margin-bottom: 30px;
+      box-shadow: 0 0 45px #20e68a33;
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 9vw, 82px);
+      letter-spacing: 10px;
+      line-height: 1.1;
+      margin-bottom: 15px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .slogan {
+      color: var(--green);
+      letter-spacing: 5px;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 12px 0 25px;
+    }
+
+    .intro {
+      color: var(--muted);
+      max-width: 580px;
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 13px 28px;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+
+    .button:hover {
+      background: var(--green);
+      color: #041008;
+    }
+
+    section {
+      padding: 85px 8%;
+      text-align: center;
+    }
+
+    .section-label {
+      color: var(--green);
+      letter-spacing: 4px;
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 5vw, 42px);
+      margin-bottom: 18px;
+    }
+
+    .section-text {
+      max-width: 650px;
+      margin: 0 auto;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 45px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid #183b29;
+      padding: 32px 24px;
+      text-align: left;
+    }
+
+    .card .number {
+      color: var(--green);
+      font-size: 12px;
+      letter-spacing: 3px;
+    }
+
+    .card h3 {
+      margin: 15px 0 10px;
+      font-size: 20px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .community {
+      background: linear-gradient(180deg, #050807, #0b1c12);
+    }
+
+    footer {
+      padding: 35px 20px;
+      border-top: 1px solid #183b29;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    footer strong {
+      color: var(--green);
+      letter-spacing: 3px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        letter-spacing: 5px;
+      }
+
+      section {
+        padding: 65px 7%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a class="brand" href="#">THE ORDER</a>
+    <nav>
+      <a href="#vision">VISION</a>
+      <a href="#vault">THE VAULT</a>
+      <a href="#treasury">TREASURY</a>
+      <a href="#community">COMMUNITY</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="sigil">◈</div>
+
+      <h1>THE <span>ORDER</span></h1>
+
+      <p class="slogan">HOLD. BUILD. BELONG.</p>
+
+      <p class="intro">
+        One vision. One community. A collective built on conviction,
+        participation and a shared future.
+      </p>
+
+      <a class="button" href="#vision">ENTER THE ORDER</a>
+    </section>
+
+    <section id="vision">
+      <p class="section-label">OUR PURPOSE</p>
+      <h2>More Than a Token.</h2>
+      <p class="section-text">
+        THE ORDER is a community-driven Web3 project.
+        We are building a place where holders become members,
+        participation matters and transparency comes first.
+      </p>
+    </section>
+
+    <section id="vault">
+      <p class="section-label">01 / THE VAULT</p>
+      <h2>Build Your Position.</h2>
+      <p class="section-text">
+        A future staking hub designed to let members participate
+        in the ecosystem. Staking features will only launch after
+        the necessary smart-contract testing and security reviews.
+      </p>
+    </section>
+
+    <section id="treasury">
+      <p class="section-label">02 / THE TREASURY</p>
+      <h2>Transparency Is Power.</h2>
+      <p class="section-text">
+        A public treasury dashboard is planned to show actual
+        on-chain balances, distributions and transaction history.
+        No invented numbers. No hidden accounting.
+      </p>
+    </section>
+
+    <section id="community">
+      <p class="section-label">03 / THE INNER CIRCLE</p>
+      <h2>Stronger Together.</h2>
+      <p class="section-text">
+        A future member leaderboard recognising holdings,
+        participation and commitment to the community.
+        Your wallet can become your membership identity.
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <span class="number">01 / HOLD</span>
+          <h3>Conviction</h3>
+          <p>Be part of the community and its shared vision.</p>
+        </article>
+
+        <article class="card">
+          <span class="number">02 / BUILD</span>
+          <h3>Participation</h3>
+          <p>Help shape the ecosystem through meaningful activity.</p>
+        </article>
+
+        <article class="card">
+          <span class="number">03 / BELONG</span>
+          <h3>Community</h3>
+          <p>Connect with members who believe in building together.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>THE ORDER</strong>
+    <p>HOLD. BUILD. BELONG.</p>
+    <p>Community first. Transparency always.</p>
+    <p>© 2026 THE ORDER. All rights reserved.</p>
+    <p>Digital assets involve risk. No returns are guaranteed.</p>
+  </footer>
+
+</body>
+</html>
