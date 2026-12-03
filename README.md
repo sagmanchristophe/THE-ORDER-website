@@ -76,3 +76,19 @@ The initial coordinated release is limited to the public website, community onbo
 The public homepage reads the safe project snapshot from the `public-dashboard` Edge Function and displays the current token configuration without inventing a mint address or a trading link. The founder Control Room includes a private release checklist covering mint verification, separate treasury designation, exact allocation approval, EU/Belgium regulatory review, and explicit Phantom transaction signing.
 
 **Important EU/Belgium release gate:** do not make a public token offer or promotional trading campaign until the project has obtained advice on the applicable MiCA classification, issuer/offeror requirements, exemptions, white-paper notification and publication, and FSMA procedures. The applicability depends on the actual facts and cannot be determined from the current dashboard. See the [FSMA communication FSMA_2026_02](https://www.fsma.be/sites/default/files/media/files/2026-01/fsma_2026_02_en.pdf) and [MiCA Regulation (EU) 2023/1114](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng).
+
+
+## Flexible allocations and accumulation strategy
+
+The public site and member beta now describe a flexible, post-launch funding model:
+
+- Treasury, staking and rewards allocations are optional; zero allocations are valid.
+- The member planner accepts an actual acquired ORDER balance after launch and calculates each entered allocation as a share of the entered position and the planned supply reference.
+- The planner is browser-local only. It does not transfer, lock, reserve, or verify tokens on-chain.
+- An optional SOL-spent input estimates average acquisition cost from the founder's own entered figures; it is not a chain-verified cost basis.
+- Creator fees may be considered for future ecosystem funding and discretionary genuine market purchases after they are collected and verified.
+- Automated fee collection, creator-fee reconciliation, buyback execution, and buyback transaction reporting are not implemented. No buyback frequency, amount, or price impact is promised.
+- Creator-wallet SOL balance is not a creator-fee ledger and is not automatically a treasury balance.
+- Do not announce staking, rewards, or treasury allocations as funded until the corresponding assets are actually reserved/transferred and verified.
+
+These changes are presentation and local planning improvements only. They do not enable live token transfers, staking, payouts, or trading.
