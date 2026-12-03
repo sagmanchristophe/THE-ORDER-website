@@ -34,7 +34,7 @@
 const TREASURY_WALLET_ADDRESS = "Wi5gKH5wDA3idzY3mKEz6XNXdyKd5Xf91q4uTyV6gwg";
 const RPC_ENDPOINTS = ["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"];
 const TOKEN_SUPPLY = 1000000000;
-const allocationDivisions = ["Creator compensation / founder token allocation","Reserve treasury","Operations treasury","Combined holder rewards","Community treasury","Security treasury"];
+const allocationDivisions = ["Creator token allocation (separate from revenue commission)","Reserve treasury","Operations treasury","Combined holder rewards","Community treasury","Security treasury"];
 const allocationStorageKey = "the_order_manual_token_allocations_v1";
 const savedAllocation = (()=>{try{return JSON.parse(localStorage.getItem(allocationStorageKey)||"{}")}catch{return {}}})();
 const creatorTokensInput = document.getElementById("creatorTokens");
