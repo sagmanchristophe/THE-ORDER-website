@@ -25,8 +25,9 @@
   <p class="small">Founder wallet ownership has been verified by a one-time Phantom signature. This session does not authorize or execute blockchain transactions.</p>
   <div class="grid" style="margin-top:12px">
     <div class="span4"><div class="label">Creator wallet SOL balance</div><div id="founderCreatorBalance" class="value">Loading…</div><div class="small">Pump.fun creator wallet · read-only mainnet balance</div></div>
-    <div class="span4"><div class="label">Verified net revenue</div><div id="founderRevenueNet" class="value">—</div><div class="small">Verified eligible events only · revenue asset totals are not yet normalised</div></div>
-    <div class="span4"><div class="label">Accrued 25% commission</div><div id="founderCommission" class="value">—</div><div id="founderRevenueCount" class="small">No verified events yet</div></div>
+    <div class="span4"><div class="label">Verified revenue events</div><div id="founderRevenueNet" class="value">—</div><div class="small">Eligible revenue events verified against source transactions</div></div>
+    <div class="span4"><div class="label">Commission policy</div><div id="founderCommission" class="value">25%</div><div id="founderRevenueCount" class="small">Applied to eligible net realised revenue</div></div>
+    <div class="span12"><h3 class="section-title">REVENUE & COMMISSION BY ASSET</h3><div id="founderRevenueBreakdown" class="list"><div class="small">Loading verified revenue…</div></div></div>
     <div class="span12">
       <div class="row"><h3 class="section-title">TREASURY LEDGER DIVISIONS</h3><span class="pill">ACCOUNTING VIEW · NOT WALLET BALANCES</span></div>
       <div id="founderDivisions" class="list"><div class="small">Loading division records…</div></div>
@@ -208,16 +209,22 @@ function setFounderText(id,value){const el=document.getElementById(id);if(el)el.
 function renderFounderDashboard(data){
  const s=data.snapshot||{},r=s.revenue||{},token=s.token||{},settings=s.settings||{};
  setFounderText("founderCreatorBalance",data.creator_balance?.sol===null?"Unavailable":(data.creator_balance?.sol??"—")+" SOL");
- setFounderText("founderRevenueNet",r.net_realized_total??"0");
- setFounderText("founderCommission",r.commission_accrued??"0");
- setFounderText("founderRevenueCount",String(r.verified_event_count??0)+" verified revenue events · commission policy "+(Number(settings.creator_commission_rate??0.25)*100)+"%");
+ setFounderText("founderRevenueNet",String(r.verified_event_count??0));
+ const rate=Number(settings.creator_commission_rate??0.25)*100;
+ setFounderText("founderCommission",rate.toFixed(2)+"%");
+ setFounderText("founderRevenueCount","Commission applies only to eligible verified net realised revenue.");
+ const revenueRows=document.getElementById("founderRevenueBreakdown");revenueRows.replaceChildren();
+ (r.by_asset||[]).forEach(x=>{const row=document.createElement("div");row.className="task";const left=document.createElement("div");const asset=document.createElement("strong");asset.textContent=x.asset_mint;const detail=document.createElement("div");detail.className="small";detail.textContent=x.verified_event_count+" verified events · net realised "+x.net_realized_total;left.append(asset,detail);const commission=document.createElement("strong");commission.textContent="Commission "+x.commission_accrued;row.append(left,commission);revenueRows.append(row)});
+ if(!(r.by_asset||[]).length){const empty=document.createElement("div");empty.className="small";empty.textContent="No verified revenue events recorded yet.";revenueRows.append(empty)}
  const divisions=document.getElementById("founderDivisions");divisions.replaceChildren();
  (s.divisions||[]).forEach(d=>{
   const row=document.createElement("div");row.className="task";
   const left=document.createElement("div");const name=document.createElement("strong");name.textContent=d.name;
   const purpose=document.createElement("div");purpose.className="small";purpose.textContent=d.purpose+" · "+d.ledger_entry_count+" confirmed ledger entries";
   left.append(name,purpose);
-  const amount=document.createElement("strong");amount.textContent=d.recorded_net_amount+" recorded net";
+  const amount=document.createElement("div");amount.className="small";
+  const assetTotals=d.ledger_by_asset||[];
+  amount.textContent=assetTotals.length?assetTotals.map(x=>x.asset_mint+": "+x.recorded_net_amount).join(" · "):"No confirmed ledger entries";
   row.append(left,amount);divisions.append(row);
  });
  setFounderText("founderTokenStatus",(token.name||"THE ORDER")+" · "+(token.symbol||"symbol not configured")+" · "+(token.launch_status||"unknown")+" · Mint: "+(token.mint_address||"not configured")+" · Planned supply: "+(token.planned_supply||"not configured")+" (not verified on-chain)");
