@@ -67,3 +67,12 @@ Phantom's current mobile support guidance states that dApp connections on mobile
 ## Development principle
 
 This repository is a pre-launch beta. UI labels must accurately distinguish implemented functionality from previews and disabled features. Never display accounting allocations as actual wallet balances or planned token supply as minted supply.
+
+
+## Coordinated launch gate (December 2026)
+
+The initial coordinated release is limited to the public website, community onboarding, and a verified Pump.fun token launch. Staking, passive rewards, withdrawals, transfers, and automated treasury payouts are deliberately excluded from the initial launch and remain disabled until their full implementation and security review are complete.
+
+The public homepage reads the safe project snapshot from the `public-dashboard` Edge Function and displays the current token configuration without inventing a mint address or a trading link. The founder Control Room includes a private release checklist covering mint verification, separate treasury designation, exact allocation approval, EU/Belgium regulatory review, and explicit Phantom transaction signing.
+
+**Important EU/Belgium release gate:** do not make a public token offer or promotional trading campaign until the project has obtained advice on the applicable MiCA classification, issuer/offeror requirements, exemptions, white-paper notification and publication, and FSMA procedures. The applicability depends on the actual facts and cannot be determined from the current dashboard. See the [FSMA communication FSMA_2026_02](https://www.fsma.be/sites/default/files/media/files/2026-01/fsma_2026_02_en.pdf) and [MiCA Regulation (EU) 2023/1114](https://eur-lex.europa.eu/eli/reg/2023/1114/oj/eng).
