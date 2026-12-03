@@ -15,7 +15,21 @@
 <header class="top"><div><a class="brand" href="./"><img src="./234751F6-C55A-4652-8B8E-DC4103787E31.png" alt="THE ORDER symbol">THE ORDER</a><div class="sub">HOLD. BUILD. BELONG.</div></div><button id="connect" class="btn primary">CONNECT PHANTOM</button></header>
 <section class="hero"><div class="eyebrow">MEMBER PORTAL / PRE-LAUNCH BETA 0.1</div><h1>ENTER THE ORDER.</h1><p>Your wallet is your membership identity. Explore the treasury, complete community missions and follow the ecosystem as it develops.</p><div class="status"><i class="dot"></i> PRE-LAUNCH — TOKEN NOT YET LIVE · SOME FEATURES ARE LOCAL PREVIEWS</div></section>
 <main class="grid">
-<section class="card span7"><div class="row"><div><div class="label">Connected wallet</div><div id="wallet" class="wallet-address">Not connected</div></div><span id="walletState" class="pill locked">DISCONNECTED</span></div><div id="founderAccess" class="notice" style="margin-top:12px">Founder authority: connect the registered Phantom wallet to identify the founder account. Sensitive signing and withdrawal controls are not enabled in this beta yet.</div><div class="row" style="margin-top:22px"><div><div class="label">SOL balance</div><div id="sol" class="value">— SOL</div><div id="solNote" class="small">Connect a Solana wallet to read your balance.</div></div><button id="refresh" class="btn" disabled>REFRESH</button></div><div id="walletError" class="err"></div></section>
+<section class="card span7"><div class="row"><div><div class="label">Connected wallet</div><div id="wallet" class="wallet-address">Not connected</div></div><span id="walletState" class="pill locked">DISCONNECTED</span></div><div id="founderAccess" class="notice" style="margin-top:12px">Founder authority: connect the registered Phantom wallet to identify the founder account. Sensitive signing and withdrawal controls are not enabled in this beta yet.</div>
+<div id="founderLoginArea" class="hide" style="margin-top:12px">
+  <button id="verifyFounder" class="btn primary" type="button">VERIFY FOUNDER AUTHORITY</button>
+  <div id="founderAuthStatus" class="small" role="status" aria-live="polite" style="margin-top:9px">Address recognition is not authentication. Sign a one-time message in Phantom to verify ownership.</div>
+</div>
+<section id="founderPanel" class="card span12 hide" style="border-color:#20e68a">
+  <div class="row"><h2 class="section-title">FOUNDER CONTROL ROOM</h2><span class="pill">VERIFIED SESSION</span></div>
+  <p class="small">Founder wallet ownership has been verified by a one-time Phantom signature. This session does not authorize or execute blockchain transactions.</p>
+  <div class="grid" style="margin-top:12px">
+    <div class="span4"><div class="label">Creator Revenue Account</div><div class="value">Coming soon</div><div class="small">Verified revenue ledger and 25% eligible net revenue commission.</div></div>
+    <div class="span4"><div class="label">Treasury controls</div><div class="value">Coming soon</div><div class="small">Five division balances, approvals and audit history.</div></div>
+    <div class="span4"><div class="label">Withdrawals</div><div class="value">Disabled</div><div class="small">Will remain disabled until live balance, fee, preview, signing and confirmation checks are implemented.</div></div>
+  </div>
+  <div class="row" style="margin-top:14px"><span id="founderSessionExpiry" class="small">Session active</span><button id="founderLogout" class="btn" type="button">LOCK FOUNDER PANEL</button></div>
+</section><div class="row" style="margin-top:22px"><div><div class="label">SOL balance</div><div id="sol" class="value">— SOL</div><div id="solNote" class="small">Connect a Solana wallet to read your balance.</div></div><button id="refresh" class="btn" disabled>REFRESH</button></div><div id="walletError" class="err"></div></section>
 <section class="card span5"><div class="label">Your Order points</div><div id="points" class="value">0 PTS</div><div class="small">Local beta preview · stored on this device only</div><div class="progress"><i id="progress"></i></div><div class="small" style="margin-top:8px">Complete preview missions to explore the member experience.</div></section>
 <section class="card span5"><h2 class="section-title">PUBLIC TREASURY</h2><div class="label">Treasury SOL balance</div><img class="treasury-art" src="./231A22DC-1FEC-453D-9E92-790BD3F9FB90.jpeg" alt="THE ORDER banner" loading="lazy"><div id="treasurySol" class="value">Not configured</div><div id="treasuryAddress" class="wallet-address">Treasury public address has not been added.</div><div class="small" style="margin-top:8px">Read-only public-chain data. No funds are held or moved by this dashboard.</div><div id="treasuryError" class="err"></div></section>
 <section class="card span7"><h2 class="section-title">TOKEN ALLOCATION PLANNER</h2><p class="small">Fixed total supply: <strong>1,000,000,000 THE ORDER</strong>. Enter your confirmed creator-wallet token position, then assign exact token quantities to each division.</p><div class="allocation-total"><label for="creatorTokens">Creator tokens acquired</label><input id="creatorTokens" type="number" min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Enter confirmed token balance"></div><div class="allocation-summary"><div><span class="label">Your supply ownership</span><strong id="creatorSupplyPct">0.0000%</strong></div><div><span class="label">Tokens allocated</span><strong id="tokensAllocated">0</strong></div><div><span class="label">Unallocated from your position</span><strong id="tokensRemaining">0</strong></div></div><div id="allocationRows" class="list"></div><div id="allocationStatus" class="notice">Planner only: entries are saved in this browser. No tokens are transferred, locked or reserved on-chain.</div><div class="row" style="flex-wrap:wrap;margin-top:12px"><button id="saveAllocations" class="btn primary" type="button">SAVE ALLOCATION PLAN</button><button id="resetAllocations" class="btn" type="button">RESET LOCAL PLAN</button></div><div id="allocationSaveStatus" class="small" role="status" aria-live="polite" style="margin-top:9px">Changes are kept as a local draft. Select SAVE ALLOCATION PLAN to confirm and timestamp this version.</div><p class="small" style="margin-top:10px">Each division displays its percentage of the full 1 billion supply and its percentage of your creator token position. This token planner is separate from the Creator Revenue Account, which tracks your 25% commission on eligible realized project revenue.</p></section>
@@ -136,7 +150,53 @@ async function refreshWallet(){
   err.textContent=e.message||"Unknown balance lookup error";
  }finally{btn.disabled=false}
 }
-async function connect(){const btn=document.getElementById("connect"),err=document.getElementById("walletError");err.textContent="";const provider=window.phantom?.solana||window.solana;if(!provider?.isPhantom){err.textContent="Phantom was not detected. Open this page in the Phantom in-app browser or install the Phantom wallet.";return}btn.disabled=true;try{const response=await provider.connect();const key=response.publicKey.toString();const isFounder=key===FOUNDER_AUTHORITY_WALLET_ADDRESS;document.getElementById("wallet").textContent=key;document.getElementById("walletState").textContent=isFounder?"FOUNDER WALLET RECOGNIZED":"MEMBER WALLET";document.getElementById("walletState").className=isFounder?"pill":"pill locked";document.getElementById("founderAccess").textContent=isFounder?"Founder address recognized: "+key+". This identifies the designated founder wallet in the interface. Sensitive approvals, withdrawals and treasury signing remain disabled until cryptographic message verification and backend transaction controls are implemented and tested.":"This wallet is connected as a member wallet. Founder-only controls are reserved for the registered Founder Authority address.";btn.textContent=shortKey(key);document.getElementById("refresh").disabled=false;await refreshWallet()}catch(e){err.textContent=e.message||"Wallet connection was cancelled."}finally{btn.disabled=false}}
+const SUPABASE_URL="https://kbhbcajhhewbhpvrnrvd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Vv07WWJYFhVsYki1LPG6Hg_BpQOYHGj";
+const FOUNDER_AUTH_URL=SUPABASE_URL+"/functions/v1/founder-wallet-auth";
+function base58Encode(bytes){
+ const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+ let digits=[0];
+ for(const byte of bytes){let carry=byte;for(let i=0;i<digits.length;i++){carry+=digits[i]<<8;digits[i]=carry%58;carry=Math.floor(carry/58)}while(carry){digits.push(carry%58);carry=Math.floor(carry/58)}}
+ let zeros=0;while(zeros<bytes.length&&bytes[zeros]===0)zeros++;
+ let out="1".repeat(zeros);for(let i=digits.length-1;i>=0;i--)out+=alphabet[digits[i]];
+ return out;
+}
+async function founderApi(payload){
+ const res=await fetch(FOUNDER_AUTH_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});
+ const data=await res.json().catch(()=>({error:"Invalid server response"}));
+ if(!res.ok)throw new Error(data.error||"Founder authentication failed (HTTP "+res.status+")");
+ return data;
+}
+async function lockFounderPanel(){
+ sessionStorage.removeItem("the_order_founder_session");
+ document.getElementById("founderPanel").classList.add("hide");
+ document.getElementById("founderAuthStatus").textContent="Founder panel locked. Re-verify with Phantom to start a new session.";
+}
+async function verifyFounder(){
+ const btn=document.getElementById("verifyFounder"),status=document.getElementById("founderAuthStatus");
+ const provider=window.phantom?.solana||window.solana;
+ if(!provider?.publicKey||provider.publicKey.toString()!==FOUNDER_AUTHORITY_WALLET_ADDRESS){status.textContent="Connect the designated founder wallet first.";return}
+ if(typeof provider.signMessage!=="function"){status.textContent="This Phantom connection does not support message signing. Open the dashboard in Phantom's in-app browser.";return}
+ btn.disabled=true;status.textContent="Requesting a one-time verification challenge…";
+ try{
+  const challenge=await founderApi({action:"challenge",wallet:provider.publicKey.toString()});
+  status.textContent="Approve the message-signing request in Phantom. It does not send SOL or authorize a token transfer.";
+  const signed=await provider.signMessage(new TextEncoder().encode(challenge.message),"utf8");
+  const signature=base58Encode(signed.signature);
+  const verified=await founderApi({action:"verify",wallet:provider.publicKey.toString(),challenge_id:challenge.challenge_id,signature});
+  sessionStorage.setItem("the_order_founder_session",JSON.stringify({token:verified.access_token,expires_at:verified.expires_at,wallet:verified.wallet}));
+  document.getElementById("founderPanel").classList.remove("hide");
+  document.getElementById("founderSessionExpiry").textContent="Session expires "+new Date(verified.expires_at).toLocaleTimeString();
+  status.textContent="Founder wallet cryptographically verified. Backend session active for 20 minutes.";
+  document.getElementById("walletState").textContent="FOUNDER VERIFIED";
+  document.getElementById("walletState").className="pill";
+ }catch(e){status.textContent=e.message||"Verification cancelled or failed."}
+ finally{btn.disabled=false}
+}
+async function connect(){const btn=document.getElementById("connect"),err=document.getElementById("walletError");err.textContent="";const provider=window.phantom?.solana||window.solana;if(!provider?.isPhantom){err.textContent="Phantom was not detected. Open this page in the Phantom in-app browser or install the Phantom wallet.";return}btn.disabled=true;try{const response=await provider.connect();const key=response.publicKey.toString();const isFounder=key===FOUNDER_AUTHORITY_WALLET_ADDRESS;document.getElementById("wallet").textContent=key;document.getElementById("walletState").textContent=isFounder?"FOUNDER WALLET — UNVERIFIED":"MEMBER WALLET";document.getElementById("walletState").className=isFounder?"pill locked":"pill locked";document.getElementById("founderAccess").textContent=isFounder?"Designated founder address detected. Complete a Phantom message-signature check to unlock the private founder panel. This does not sign a blockchain transaction.":"This wallet is connected as a member wallet. Founder-only controls are reserved for the registered Founder Authority address.";document.getElementById("founderLoginArea").classList.toggle("hide",!isFounder);if(!isFounder)await lockFounderPanel();btn.textContent=shortKey(key);document.getElementById("refresh").disabled=false;await refreshWallet()}catch(e){err.textContent=e.message||"Wallet connection was cancelled."}finally{btn.disabled=false}}
+document.getElementById("verifyFounder").addEventListener("click",verifyFounder);
+document.getElementById("founderLogout").addEventListener("click",lockFounderPanel);
+
 document.getElementById("connect").addEventListener("click",connect);document.getElementById("refresh").addEventListener("click",refreshWallet);
 loadTreasury();
 </script></body></html>
