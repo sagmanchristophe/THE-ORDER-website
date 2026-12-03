@@ -240,6 +240,16 @@
       letter-spacing: 3px;
     }
 
+    .launch-status { max-width:1050px; margin:0 auto; padding:0 7% 76px; }
+    .launch-panel { border:1px solid #1b5637; background:linear-gradient(145deg,#0d1b13,#07100b); padding:28px; text-align:left; box-shadow:0 12px 38px #0007; }
+    .launch-panel h2 { margin:7px 0 10px; }
+    .launch-panel p { color:var(--muted); font-size:14px; }
+    .launch-state { display:inline-flex; align-items:center; gap:9px; border:1px solid #6b5422; color:#e5b95c; padding:7px 10px; font-size:10px; letter-spacing:1.6px; font-weight:bold; }
+    .launch-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0; }
+    .launch-item { border:1px solid #183b29; background:#07100b; padding:14px; min-width:0; }
+    .launch-item strong { display:block; color:var(--green); font-size:12px; letter-spacing:1px; margin-bottom:5px; }
+    .launch-item span { display:block; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .launch-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
     @media (max-width: 700px) {
       header {
         flex-direction: column;
@@ -264,6 +274,10 @@
       .cards {
         grid-template-columns: 1fr;
       }
+
+      .launch-status { padding:0 7% 58px; }
+      .launch-panel { padding:20px; }
+      .launch-grid { grid-template-columns:1fr; }
 
       .hero h1 {
         letter-spacing: 5px;
@@ -308,6 +322,27 @@
       <p style="margin-top:18px;color:var(--muted);font-size:12px">
         Official announcements: <a href="https://t.me/TheOrderSolOfficial" style="color:var(--green)" target="_blank" rel="noopener noreferrer">THE ORDER | Official</a>
       </p>
+    </section>
+
+    <section class="launch-status" id="launch" aria-labelledby="launch-title">
+      <div class="launch-panel">
+        <p class="section-label">COORDINATED RELEASE / LIVE PROJECT STATUS</p>
+        <div class="launch-state" id="launchState" role="status" aria-live="polite">PRE-LAUNCH · TOKEN NOT LIVE</div>
+        <h2 id="launch-title">The launch begins with transparency.</h2>
+        <p id="launchSummary">The website and community are open. THE ORDER token is not live yet. We will publish the verified mint address and official trading link here only after the mint and launch details have been checked.</p>
+        <div class="launch-grid">
+          <div class="launch-item"><strong>PROJECT</strong><span>THE ORDER · Solana</span></div>
+          <div class="launch-item"><strong>TOKEN STATUS</strong><span id="launchTokenStatus">Checking project configuration…</span></div>
+          <div class="launch-item"><strong>MINT ADDRESS</strong><span id="launchMintAddress">Not configured — no token purchase link</span></div>
+        </div>
+        <p id="launchSupplyNote">Planned supply: 1,000,000,000 tokens. This is a planning figure, not proof of minted or circulating supply.</p>
+        <div class="launch-actions">
+          <a class="button" href="./app.html">OPEN MEMBER PORTAL</a>
+          <a class="button" href="https://t.me/TheOrderInnerCircle" target="_blank" rel="noopener noreferrer">JOIN THE INNER CIRCLE</a>
+          <a class="button" href="https://t.me/TheOrderSolOfficial" target="_blank" rel="noopener noreferrer">OFFICIAL ANNOUNCEMENTS</a>
+        </div>
+        <p style="margin-top:16px;font-size:12px">Only trust token details published on this website and the official announcements channel. Never send SOL to a wallet address shared in an unofficial message. Digital assets are volatile; no profit or reward is promised.</p>
+      </div>
     </section>
 
     <section id="vision">
@@ -393,5 +428,42 @@
     <p>Digital assets involve risk. No returns are guaranteed.</p>
   </footer>
 
+
+<script>
+(async function loadLaunchStatus(){
+  const status=document.getElementById("launchState");
+  const tokenStatus=document.getElementById("launchTokenStatus");
+  const mint=document.getElementById("launchMintAddress");
+  const summary=document.getElementById("launchSummary");
+  const supply=document.getElementById("launchSupplyNote");
+  try {
+    const response=await fetch("https://kbhbcajhhewbhpvrnrvd.supabase.co/functions/v1/public-dashboard",{
+      method:"GET",headers:{"apikey":"sb_publishable_Vv07WWJYFhVsYki1LPG6Hg_BpQOYHGj"},cache:"no-store"
+    });
+    const payload=await response.json();
+    if(!response.ok) throw new Error("Project status unavailable");
+    const snapshot=payload.snapshot||{};
+    const token=snapshot.token||{};
+    const launch=String(token.launch_status||"prelaunch").toLowerCase();
+    const mintAddress=String(token.mint_address||"").trim();
+    const planned=token.planned_supply||"1,000,000,000";
+    tokenStatus.textContent=launch==="prelaunch"?"Pre-launch — token not live":launch.replaceAll("_"," ");
+    mint.textContent=mintAddress||"Not configured — no token purchase link";
+    supply.textContent="Planned supply: "+planned+" tokens. This is a planning figure, not proof of minted or circulating supply.";
+    if(launch==="prelaunch"||!mintAddress){
+      status.textContent="PRE-LAUNCH · TOKEN NOT LIVE";
+      summary.textContent="The website and community are open. THE ORDER token is not live yet. We will publish the verified mint address and official trading link here only after the mint and launch details have been checked.";
+    } else {
+      status.textContent="TOKEN CONFIGURED · VERIFY BEFORE TRADING";
+      summary.textContent="A token mint is configured in the project records. Confirm the mint and launch status independently on Solana before interacting with any token or market."; 
+    }
+  } catch(error) {
+    status.textContent="PROJECT STATUS CHECK UNAVAILABLE";
+    tokenStatus.textContent="Live status could not be retrieved";
+    mint.textContent="Not verified — do not rely on third-party token links";
+    summary.textContent="The community and member portal remain available. Live token configuration could not be loaded, so this page will not display a purchase link.";
+  }
+})();
+</script>
 </body>
 </html>
