@@ -48,7 +48,7 @@ Private accounting tables live in the `app_private` schema. The service-role key
 - 1,000,000,000 is a planned supply value, not a verified minted supply.
 - No separate public treasury wallet has been designated or funded.
 - No verified revenue events or ledger entries have been recorded yet.
-- Allocation planner is a local-device draft only.
+- No allocation planner or allocation settings are shown during pre-launch; allocation decisions are deferred until actual post-launch purchases and available resources are verified.
 - Missions and points are local beta previews only.
 - Withdrawals and transfers remain disabled.
 - Passive rewards and staking remain disabled.
