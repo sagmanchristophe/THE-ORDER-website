@@ -92,3 +92,16 @@ The public site and member beta now describe a flexible, post-launch funding mod
 - Do not announce staking, rewards, or treasury allocations as funded until the corresponding assets are actually reserved/transferred and verified.
 
 These changes are presentation and local planning improvements only. They do not enable live token transfers, staking, payouts, or trading.
+
+
+## Creator Revenue Engine (founder-only beta)
+
+The founder control room includes a manually operated creator-revenue workflow:
+
+- A submitted Solana transaction signature is checked against finalized mainnet transaction data. The system verifies that the designated creator wallet had a net SOL balance increase and records the receipt as **pending**.
+- A pending receipt is excluded from verified revenue until the founder independently checks Pump.fun and explicitly attests that the transaction is a creator-fee receipt. A wallet balance increase alone is never treated as proof of Pump.fun origin.
+- Verified SOL receipts are tracked separately from the live wallet balance. Purchase capacity is limited by verified net revenue, the configured operating reserve, the current creator-wallet balance, and existing open purchase previews.
+- Purchase proposals can be previewed and approved for planning. Approval does **not** sign or send a transaction. Automated buybacks, swap execution, transfers and payouts remain disabled.
+- Every reserve change, receipt and proposal action is recorded in the administrative audit log.
+
+The current default operating reserve is 0.05 SOL and can be changed by the verified founder. Review this value before relying on any purchase preview. The engine is not an automatic Pump.fun fee collector; it currently requires the founder to submit and attest each receipt. A live ORDER purchase workflow requires a launched token mint, separate transaction simulation, independent review and explicit wallet signing before it can be enabled.
