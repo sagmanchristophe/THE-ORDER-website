@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050807">
   <meta name="description" content="THE ORDER — Hold. Build. Belong. A community united by a shared vision.">
+  <link rel="icon" type="image/png" href="./234751F6-C55A-4652-8B8E-DC4103787E31.png">
+  <link rel="apple-touch-icon" href="./234751F6-C55A-4652-8B8E-DC4103787E31.png">
   <title>THE ORDER — Hold. Build. Belong.</title>
 
   <style>
@@ -51,10 +53,20 @@
     }
 
     .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
       color: var(--green);
       font-size: 23px;
       font-weight: 900;
       letter-spacing: 4px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 9px #20e68a66);
     }
 
     nav {
@@ -76,23 +88,43 @@
       align-items: center;
       text-align: center;
       padding: 90px 20px;
+      position: relative;
+      isolation: isolate;
       background:
-        radial-gradient(ellipse at center, #103a25 0%, #07120c 38%, #050807 75%);
+        linear-gradient(180deg, rgba(3,8,5,.66), rgba(3,8,5,.88)),
+        url("./231A22DC-1FEC-453D-9E92-790BD3F9FB90.jpeg") center 43% / cover no-repeat;
     }
 
     .sigil {
-      width: 115px;
-      height: 115px;
-      border: 2px solid var(--green);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: var(--green);
-      font-size: 62px;
-      font-weight: 200;
-      margin-bottom: 30px;
-      box-shadow: 0 0 45px #20e68a33;
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 0 24px #20e68a66);
     }
+
+    .image-feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      max-width: 1050px;
+      margin: 42px auto 0;
+      text-align: left;
+    }
+
+    .image-feature img {
+      display: block;
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+      border: 1px solid #1b5637;
+      border-radius: 4px;
+      box-shadow: 0 12px 42px #0009, 0 0 22px #20e68a18;
+    }
+
+    .image-feature-copy { color: var(--muted); font-size: 14px; }
+    .image-feature-copy h3 { color: var(--text); font-size: 22px; margin: 0 0 10px; }
 
     .hero h1 {
       font-size: clamp(42px, 9vw, 82px);
@@ -212,6 +244,15 @@
         gap: 15px;
       }
 
+      .image-feature {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+      }
+
       nav {
         gap: 15px;
         flex-wrap: wrap;
@@ -236,7 +277,7 @@
 <body>
 
   <header>
-    <a class="brand" href="#">THE ORDER</a>
+    <a class="brand" href="#"><img class="brand-mark" src="./234751F6-C55A-4652-8B8E-DC4103787E31.png" alt="THE ORDER symbol"><span>THE ORDER</span></a>
     <nav>
       <a href="#vision">VISION</a>
       <a href="#vault">THE VAULT</a>
@@ -247,7 +288,7 @@
 
   <main>
     <section class="hero">
-      <div class="sigil">◈</div>
+      <img class="sigil" src="./234751F6-C55A-4652-8B8E-DC4103787E31.png" alt="THE ORDER symbol">
 
       <h1>THE <span>ORDER</span></h1>
 
@@ -275,6 +316,14 @@
         We are building a place where holders become members,
         participation matters and transparency comes first.
       </p>
+      <div class="image-feature">
+        <img src="./9BDF7CA9-D450-497A-98EE-1809DA6E90B1.png" alt="THE ORDER community gathered beneath the Order emblem" loading="lazy">
+        <div class="image-feature-copy">
+          <h3>A shared vision. A stronger collective.</h3>
+          The Order is built around participation, conviction and belonging.
+          The emblem represents the identity; the community gives it meaning.
+        </div>
+      </div>
     </section>
 
     <section id="vault">
@@ -306,6 +355,14 @@
         Your wallet can become your membership identity.
       </p>
 
+      <div class="image-feature" style="margin-bottom:38px">
+        <img src="./C1C92492-35C1-4AEE-A827-823FAAD6A3E0.png" alt="THE ORDER emblem and wordmark" loading="lazy">
+        <div class="image-feature-copy">
+          <h3>HOLD. BUILD. BELONG.</h3>
+          One identity across the website, member portal and community.
+          The symbol is used independently as the app and browser icon.
+        </div>
+      </div>
       <div class="cards">
         <article class="card">
           <span class="number">01 / HOLD</span>
