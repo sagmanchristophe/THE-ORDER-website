@@ -24,11 +24,19 @@
   <div class="row"><h2 class="section-title">FOUNDER CONTROL ROOM</h2><span class="pill">VERIFIED SESSION</span></div>
   <p class="small">Founder wallet ownership has been verified by a one-time Phantom signature. This session does not authorize or execute blockchain transactions.</p>
   <div class="grid" style="margin-top:12px">
-    <div class="span4"><div class="label">Creator Revenue Account</div><div class="value">Coming soon</div><div class="small">Verified revenue ledger and 25% eligible net revenue commission.</div></div>
-    <div class="span4"><div class="label">Treasury controls</div><div class="value">Coming soon</div><div class="small">Five division balances, approvals and audit history.</div></div>
-    <div class="span4"><div class="label">Withdrawals</div><div class="value">Disabled</div><div class="small">Will remain disabled until live balance, fee, preview, signing and confirmation checks are implemented.</div></div>
+    <div class="span4"><div class="label">Creator wallet SOL balance</div><div id="founderCreatorBalance" class="value">Loading…</div><div class="small">Pump.fun creator wallet · read-only mainnet balance</div></div>
+    <div class="span4"><div class="label">Verified net revenue</div><div id="founderRevenueNet" class="value">—</div><div class="small">Verified eligible events only · revenue asset totals are not yet normalised</div></div>
+    <div class="span4"><div class="label">Accrued 25% commission</div><div id="founderCommission" class="value">—</div><div id="founderRevenueCount" class="small">No verified events yet</div></div>
+    <div class="span12">
+      <div class="row"><h3 class="section-title">TREASURY LEDGER DIVISIONS</h3><span class="pill">ACCOUNTING VIEW · NOT WALLET BALANCES</span></div>
+      <div id="founderDivisions" class="list"><div class="small">Loading division records…</div></div>
+    </div>
+    <div class="span6"><h3 class="section-title">TOKEN CONFIGURATION</h3><div id="founderTokenStatus" class="small">Loading…</div></div>
+    <div class="span6"><h3 class="section-title">PROJECT CONTROLS</h3><div id="founderProjectSettings" class="small">Loading…</div></div>
+    <div class="span12"><h3 class="section-title">RECENT ADMINISTRATIVE AUDIT</h3><div id="founderAudit" class="list"><div class="small">No audit entries loaded.</div></div></div>
+    <div class="span12"><div id="founderDataError" class="err" role="status" aria-live="polite"></div></div>
   </div>
-  <div class="row" style="margin-top:14px"><span id="founderSessionExpiry" class="small">Session active</span><button id="founderLogout" class="btn" type="button">LOCK FOUNDER PANEL</button></div>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap"><span id="founderSessionExpiry" class="small">Session active</span><div class="row"><button id="founderRefresh" class="btn" type="button">REFRESH FOUNDER DATA</button><button id="founderLogout" class="btn" type="button">LOCK FOUNDER PANEL</button></div></div>
 </section><div class="row" style="margin-top:22px"><div><div class="label">SOL balance</div><div id="sol" class="value">— SOL</div><div id="solNote" class="small">Connect a Solana wallet to read your balance.</div></div><button id="refresh" class="btn" disabled>REFRESH</button></div><div id="walletError" class="err"></div></section>
 <section class="card span5"><div class="label">Your Order points</div><div id="points" class="value">0 PTS</div><div class="small">Local beta preview · stored on this device only</div><div class="progress"><i id="progress"></i></div><div class="small" style="margin-top:8px">Complete preview missions to explore the member experience.</div></section>
 <section class="card span5"><h2 class="section-title">CREATOR / REVENUE WALLET</h2><div class="label">Pump.fun creator wallet SOL balance</div><img class="treasury-art" src="./231A22DC-1FEC-453D-9E92-790BD3F9FB90.jpeg" alt="THE ORDER banner" loading="lazy"><div id="treasurySol" class="value">Not configured</div><div id="treasuryAddress" class="wallet-address">Treasury public address has not been added.</div><div class="small" style="margin-top:8px">Read-only public-chain data for the designated creator wallet. This is not a separate public treasury. Treasury divisions are accounting allocations until independently funded and verified.</div><div id="treasuryError" class="err"></div></section>
@@ -153,6 +161,7 @@ async function refreshWallet(){
 const SUPABASE_URL="https://kbhbcajhhewbhpvrnrvd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Vv07WWJYFhVsYki1LPG6Hg_BpQOYHGj";
 const FOUNDER_AUTH_URL=SUPABASE_URL+"/functions/v1/founder-wallet-auth";
+const FOUNDER_DASHBOARD_URL=SUPABASE_URL+"/functions/v1/founder-dashboard";
 function base58Encode(bytes){
  const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
  let digits=[0];
@@ -173,6 +182,45 @@ async function lockFounderPanel(){
  document.getElementById("founderPanel").classList.add("hide");
  document.getElementById("founderAuthStatus").textContent="Founder panel locked. Re-verify with Phantom to start a new session.";
 }
+async function founderDashboardApi(accessToken){
+ const res=await fetch(FOUNDER_DASHBOARD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"snapshot",access_token:accessToken})});
+ const data=await res.json().catch(()=>({error:"Invalid dashboard response"}));
+ if(!res.ok)throw new Error(data.error||"Founder dashboard request failed (HTTP "+res.status+")");
+ return data;
+}
+function setFounderText(id,value){const el=document.getElementById(id);if(el)el.textContent=value}
+function renderFounderDashboard(data){
+ const s=data.snapshot||{},r=s.revenue||{},token=s.token||{},settings=s.settings||{};
+ setFounderText("founderCreatorBalance",data.creator_balance?.sol===null?"Unavailable":(data.creator_balance?.sol??"—")+" SOL");
+ setFounderText("founderRevenueNet",r.net_realized_total??"0");
+ setFounderText("founderCommission",r.commission_accrued??"0");
+ setFounderText("founderRevenueCount",String(r.verified_event_count??0)+" verified revenue events · commission policy "+(Number(settings.creator_commission_rate??0.25)*100)+"%");
+ const divisions=document.getElementById("founderDivisions");divisions.replaceChildren();
+ (s.divisions||[]).forEach(d=>{
+  const row=document.createElement("div");row.className="task";
+  const left=document.createElement("div");const name=document.createElement("strong");name.textContent=d.name;
+  const purpose=document.createElement("div");purpose.className="small";purpose.textContent=d.purpose+" · "+d.ledger_entry_count+" confirmed ledger entries";
+  left.append(name,purpose);
+  const amount=document.createElement("strong");amount.textContent=d.recorded_net_amount+" recorded net";
+  row.append(left,amount);divisions.append(row);
+ });
+ setFounderText("founderTokenStatus",(token.name||"THE ORDER")+" · "+(token.symbol||"symbol not configured")+" · "+(token.launch_status||"unknown")+" · Mint: "+(token.mint_address||"not configured")+" · Planned supply: "+(token.planned_supply||"not configured")+" (not verified on-chain)");
+ setFounderText("founderProjectSettings","Withdrawals: "+(settings.withdrawals_enabled?"enabled":"disabled")+" · Rewards: "+(settings.rewards_enabled?"enabled":"disabled")+" · Staking: "+(settings.staking_enabled?"enabled":"disabled"));
+ const audit=document.getElementById("founderAudit");audit.replaceChildren();
+ (s.recent_audit||[]).forEach(a=>{
+  const row=document.createElement("div");row.className="task";
+  const left=document.createElement("div");const title=document.createElement("strong");title.textContent=a.action;
+  const detail=document.createElement("div");detail.className="small";detail.textContent=[a.target_type,a.target_id,a.actor_wallet].filter(Boolean).join(" · ");
+  left.append(title,detail);const date=document.createElement("span");date.className="small";date.textContent=new Date(a.created_at).toLocaleString();row.append(left,date);audit.append(row);
+ });
+ if(!(s.recent_audit||[]).length){const empty=document.createElement("div");empty.className="small";empty.textContent="No administrative audit events recorded yet.";audit.append(empty)}
+ const err=document.getElementById("founderDataError");err.textContent=data.creator_balance?.sol===null?"Creator wallet balance could not be fetched from public Solana RPC. Other backend records loaded.":"";
+}
+async function loadFounderDashboard(accessToken){
+ const err=document.getElementById("founderDataError");err.textContent="Loading secure founder data…";
+ try{const data=await founderDashboardApi(accessToken);renderFounderDashboard(data);return true}
+ catch(e){err.textContent=e.message||"Unable to load founder data.";return false}
+}
 async function restoreFounderSession(wallet){
  try{
   const saved=JSON.parse(sessionStorage.getItem("the_order_founder_session")||"null");
@@ -184,6 +232,7 @@ async function restoreFounderSession(wallet){
    document.getElementById("founderAuthStatus").textContent="Existing founder session validated by the backend.";
    document.getElementById("walletState").textContent="FOUNDER VERIFIED";
    document.getElementById("walletState").className="pill";
+   await loadFounderDashboard(saved.token);
   }else await lockFounderPanel();
  }catch{await lockFounderPanel()}
 }
@@ -205,12 +254,14 @@ async function verifyFounder(){
   status.textContent="Founder wallet cryptographically verified. Backend session active for 20 minutes.";
   document.getElementById("walletState").textContent="FOUNDER VERIFIED";
   document.getElementById("walletState").className="pill";
+  await loadFounderDashboard(verified.access_token);
  }catch(e){status.textContent=e.message||"Verification cancelled or failed."}
  finally{btn.disabled=false}
 }
 async function connect(){const btn=document.getElementById("connect"),err=document.getElementById("walletError");err.textContent="";const provider=window.phantom?.solana||window.solana;if(!provider?.isPhantom){err.textContent="Phantom was not detected. Open this page in the Phantom in-app browser or install the Phantom wallet.";return}btn.disabled=true;try{const response=await provider.connect();const key=response.publicKey.toString();const isFounder=key===FOUNDER_AUTHORITY_WALLET_ADDRESS;document.getElementById("wallet").textContent=key;document.getElementById("walletState").textContent=isFounder?"FOUNDER WALLET — UNVERIFIED":"MEMBER WALLET";document.getElementById("walletState").className=isFounder?"pill locked":"pill locked";document.getElementById("founderAccess").textContent=isFounder?"Designated founder address detected. Complete a Phantom message-signature check to unlock the private founder panel. This does not sign a blockchain transaction.":"This wallet is connected as a member wallet. Founder-only controls are reserved for the registered Founder Authority address.";document.getElementById("founderLoginArea").classList.toggle("hide",!isFounder);if(!isFounder)await lockFounderPanel();else await restoreFounderSession(key);btn.textContent=shortKey(key);document.getElementById("refresh").disabled=false;await refreshWallet()}catch(e){err.textContent=e.message||"Wallet connection was cancelled."}finally{btn.disabled=false}}
 document.getElementById("verifyFounder").addEventListener("click",verifyFounder);
 document.getElementById("founderLogout").addEventListener("click",lockFounderPanel);
+document.getElementById("founderRefresh").addEventListener("click",async()=>{const saved=JSON.parse(sessionStorage.getItem("the_order_founder_session")||"null");if(saved?.token)await loadFounderDashboard(saved.token)});
 
 document.getElementById("connect").addEventListener("click",connect);document.getElementById("refresh").addEventListener("click",refreshWallet);
 loadTreasury();
